@@ -16,12 +16,13 @@ sandboxes:
   - name: quant
     template: code-interpreter
     vcpu: 1
-    memory_mib: 512
+    memory_mib: 1024
 
-volumes:
-  deals:
-    size_gib: 2
-    description: SQLite diligence memos, cached site screenshots, and rendered IC briefing cards
+# Optional persistent volume for cross-deploy SQLite history (uncomment if desired):
+# volumes:
+#   deals:
+#     size_gib: 1
+#     description: SQLite diligence memos, cached site screenshots, and rendered IC briefing cards
 
 services:
   - name: dealroom
@@ -46,11 +47,8 @@ services:
       - "8000"
       - --workers
       - "1"
-    mounts:
-      - volume: deals
-        path: /data
     env:
-      DATA_DIR: /data
+      DATA_DIR: /tmp/dealroom-data
       B3IQ_MODEL: b3os/default
       PYTHONUNBUFFERED: "1"
     ports:

@@ -30,16 +30,15 @@ Autonomous VC diligence on B3IQ. Enter any startup URL (`linear.app`, `supabase.
 
 ## B3IQ vs. DIY Stack
 
-Running the same five-agent workflow outside B3IQ requires wiring five separate vendors, five billing accounts, and five secrets:
+![B3IQ vs. DIY Stack — Dealroom Swarm](./assets/stack-comparison.svg)
 
-| Layer | B3IQ (`b3iq.yaml`) | 5-Vendor DIY Stack | Est. DIY Cost / mo |
-| :--- | :--- | :--- | ---: |
-| Headless page scraping | `vision` (`/v1/vision/scrape`) | Firecrawl / Browserless | $49 |
-| Desktop, mobile & card PNGs | `render` (`/v1/render/screenshots`) | ScreenshotOne / Puppeteer fleet | $29 |
-| Community & entity data | `io.b3os/hacker-news`, `io.b3os/wikipedia` | Custom scrapers + proxy pool | $25 |
-| Isolated Python execution | `sandbox/quant` (`egress: deny`) | E2B / Modal | $54 |
-| Parallel LLM synthesis | `model/b3os/default` | OpenAI / Anthropic billing | $40 |
-| **Total** | **1 manifest · 0 API keys · ~$0.01/memo** | **5 vendors · 5 API keys** | **$197/mo vs $12/mo** |
+| Stack | Vendors | External Keys | Solo (100/mo) | Team (1,000/mo · 4 devs) | Scale (10,000/mo · 5 devs) |
+| :--- | :---: | :---: | ---: | ---: | ---: |
+| **B3IQ Platform** (`512 MiB` service · `b3iq.yaml`) | **1** | **0** | `$6.39` | **`$13.05`** | **`$79.66`** |
+| **Vercel** + Turso + Browserless + OpenRouter | 4 | 3 | `$0.21` | `$136.10` | `$290.00` |
+| **Railway** + E2B + Browserless + OpenRouter | 4 | 3 | `$5.21` | `$197.29` | `$332.95` |
+
+<sub>Token pricing held equal across all stacks (Qwen 3.5 9B FP8 parity, Dec 2026 list prices). Solo tier reflects Vercel/E2B/Browserless hobby free credits. Full methodology, raw telemetry, and reproducible scripts in [b3-fun/b3-platform-benchmarks](https://github.com/b3-fun/b3-platform-benchmarks).</sub>
 
 ---
 
