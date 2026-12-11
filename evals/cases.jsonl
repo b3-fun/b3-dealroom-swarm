@@ -1,0 +1,10 @@
+{"id":"verdict-conviction-buy","input":{"task":"ic_verdict","scores":{"market":88,"product_moat":86,"distribution":82,"community_signal":85,"unit_economics":80}},"expected":{"value":84.4,"label":"Conviction Buy"}}
+{"id":"verdict-dig-deeper","input":{"task":"ic_verdict","scores":{"market":72,"product_moat":68,"distribution":64,"community_signal":70,"unit_economics":62}},"expected":{"value":67.3,"label":"Dig Deeper"}}
+{"id":"verdict-pass","input":{"task":"ic_verdict","scores":{"market":52,"product_moat":48,"distribution":44,"community_signal":40,"unit_economics":45}},"expected":{"value":46.3,"label":"Pass"}}
+{"id":"burn-multiple-efficient","input":{"task":"burn_multiple","net_burn_annual_m":6.0,"net_new_arr_m":7.5},"expected":{"value":0.8,"label":"efficient"}}
+{"id":"burn-multiple-watch","input":{"task":"burn_multiple","net_burn_annual_m":12.0,"net_new_arr_m":8.0},"expected":{"value":1.5,"label":"balanced"}}
+{"id":"burn-multiple-heavy","input":{"task":"burn_multiple","net_burn_annual_m":18.0,"net_new_arr_m":6.0},"expected":{"value":3.0,"label":"heavy_burn"}}
+{"id":"url-normalize-bare-domain","input":{"task":"normalize_url","raw":"linear.app"},"expected":{"value":1.0,"label":"https://linear.app"}}
+{"id":"url-normalize-subdomain","input":{"task":"normalize_url","raw":"https://www.supabase.com/pricing?ref=vc"},"expected":{"value":1.0,"label":"https://supabase.com/pricing?ref=vc"}}
+{"id":"hn-momentum-strong","input":{"task":"hn_momentum","points_total":1420,"comments_total":580,"story_count":6},"expected":{"value":88.7,"label":"breakout"}}
+{"id":"monte-carlo-stage-series-a","input":{"task":"monte_carlo_check","domain":"linear.app","stage":"Series A","starting_arr_m":4.5,"annual_growth_pct":120,"nrr_pct":125,"monthly_burn_m":0.45},"expected":{"value":1.0,"label":"monotonic_percentiles"}}

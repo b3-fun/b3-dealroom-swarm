@@ -1,0 +1,97 @@
+version: 1
+name: dealroom-swarm
+description: Live autonomous VC diligence swarm running 5 parallel agents across B3IQ Managed Browsers, keyless HN/Wikipedia packs, egress-deny Firecracker Python Monte Carlo, zero-key inference, and rendered IC briefing cards.
+
+infer:
+  models:
+    - id: b3os/default
+      kind: chat
+
+actions:
+  packs:
+    - id: io.b3os/hacker-news
+    - id: io.b3os/wikipedia
+
+sandboxes:
+  - name: quant
+    template: code-interpreter
+    vcpu: 1
+    memory_mib: 512
+
+volumes:
+  deals:
+    size_gib: 2
+    description: SQLite diligence memos, cached site screenshots, and rendered IC briefing cards
+
+services:
+  - name: dealroom
+    description: Dealroom Swarm web UI, 5-agent parallel SSE diligence orchestrator, Firecracker Monte Carlo runner, and SQLite memo store.
+    build:
+      template: base
+      lockfiles:
+        - requirements.txt
+      install: python3 -m venv .venv && .venv/bin/pip install --no-cache-dir --prefer-binary -r requirements.txt
+      egress:
+        mode: allowlist
+        allow:
+          - pypi.org
+          - files.pythonhosted.org
+      timeout_s: 900
+    command:
+      - .venv/bin/uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --workers
+      - "1"
+    mounts:
+      - volume: deals
+        path: /data
+    env:
+      DATA_DIR: /data
+      B3IQ_MODEL: b3os/default
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - port: 8000
+        access: public
+    readiness:
+      http:
+        port: 8000
+        path: /healthz
+      timeout_s: 120
+    vcpu: 1
+    memory_mib: 512
+    uses:
+      - model/b3os/default
+      - vision
+      - render
+      - pack/io.b3os/hacker-news
+      - pack/io.b3os/wikipedia
+      - sandbox/quant
+    grant:
+      spend_cap_usd: 25
+    egress:
+      mode: deny
+    restart: on-failure
+    drain_s: 30
+
+evals:
+  - name: diligence-quality
+    description: Verifies URL normalization, deterministic 2,000-path Monte Carlo ARR percentiles, burn-multiple math, VC scorecard weighting, and IC verdict classification.
+    service: dealroom
+    cases: evals/cases.jsonl
+    call:
+      port: 8000
+      method: POST
+      path: /api/eval
+    scorers:
+      - name: numeric-accuracy
+        field: $.value
+        numeric:
+          expected: $.expected.value
+          tolerance: 0.05
+      - name: verdict-label
+        field: $.label
+        equals: $.expected.label

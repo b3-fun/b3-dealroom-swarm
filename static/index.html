@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Dealroom Swarm — Autonomous VC Diligence on B3IQ</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("dealroom-color-scheme");
+        var mode = saved === "dark" ? "dark" : "light";
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = mode;
+        document.documentElement.dataset.theme = mode;
+      } catch (_) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./b3iq-ui.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Unified 52px Topbar (strict v4 control rhythm) -->
+    <header class="b3-topbar dealroom-topbar">
+      <div class="topbar-inner">
+        <div class="b3-topbar-left">
+          <a class="brand-lockup" href="./" id="brand-home">
+            <span class="b3-brand-mark" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <g transform="translate(14 14) scale(0.076) translate(-160.41 -103.17)">
+                  <path d="M231.076 91.958H237.162C243.305 91.958 247.826 91.4364 250.724 90.3931C253.738 89.3499 255.244 86.51 255.244 81.8734C255.244 76.5413 254.201 73.0638 252.115 71.441C250.028 69.7023 245.45 68.8329 238.379 68.8329H236.814L219.246 68.3113L204.287 68.8329C199.187 68.8329 195.303 69.7602 192.637 71.6149C190.087 73.3536 188.812 76.6572 188.812 81.5256V84.6553H156.124C156.124 70.7455 158.326 61.1245 162.731 55.7924C167.252 50.4603 174.265 47.3886 183.77 46.5772C193.391 45.6498 198.671 45.1282 203.076 45.0123C207.597 44.7805 213.393 44.6646 220.463 44.6646H225.158L250.376 45.1862C263.59 45.1862 273.153 47.4465 279.065 51.9672C285.093 56.372 288.106 64.9497 288.106 77.7004C288.106 81.4097 287.875 84.5394 287.411 87.0895C286.947 89.6397 285.904 92.1319 284.281 94.5661C282.774 96.8844 279.876 98.797 275.588 100.304C270.487 101.695 266.894 102.68 264.807 103.26C274.892 104.419 281.789 106.737 285.498 110.215C289.208 113.576 291.062 120.241 291.062 130.21C291.062 140.411 288.164 148.235 282.369 153.683C276.689 159.015 264.46 161.681 245.681 161.681H219.942L199.418 161.507C184.118 161.507 172.932 159.421 165.861 155.248C158.906 150.959 155.428 141.628 155.428 127.254L155.776 120.995H187.595C187.595 127.138 188.638 131.485 190.725 134.035C192.811 136.469 196.868 137.687 202.896 137.687L221.333 137.86H239.074L243.073 138.034C247.594 138.034 251.187 137.281 253.853 135.774C256.635 134.267 258.026 131.311 258.026 126.906C258.026 122.038 256.925 118.734 254.723 116.996C252.52 115.141 248.927 114.214 243.943 114.214L235.423 114.388H209.336V91.958H231.076Z" fill="#ffffff"/>
+                  <path d="M29.7458 45.4004H125.369C138.707 45.4004 145.983 46.613 152.046 49.5579C161.4 54.4083 165.211 62.2037 165.211 76.9282C165.211 91.6527 160.014 99.7944 149.101 101.873C160.014 104.731 165.038 113.306 165.038 130.11C165.038 146.913 161.227 152.11 152.046 156.96C146.676 159.732 138.707 160.944 125.369 160.944H29.7458V45.4004ZM114.455 91.4794C121.211 91.4794 123.636 91.133 125.888 90.0936C128.66 88.5345 130.392 85.4164 130.392 81.4321C130.392 77.4478 128.14 73.2903 124.329 71.9045C122.077 71.2116 120.345 71.0384 113.589 71.0384H64.0453V91.4794H114.455ZM114.455 135.133C121.211 135.133 123.636 134.787 125.888 133.747C128.66 132.188 130.392 129.07 130.392 125.086C130.392 121.102 128.14 116.944 124.329 115.558C122.077 114.865 120.345 114.692 113.589 114.692H64.0453V135.133H114.455Z" fill="#ffffff"/>
+                </g>
+              </svg>
+            </span>
+            <span class="brand-title">Dealroom Swarm</span>
+          </a>
+        </div>
+
+        <div class="b3-topbar-right">
+          <span class="b3-status-inline" id="desk-status" data-tone="live" role="status">
+            <span class="b3-live-dot" aria-hidden="true"></span>
+            <span id="desk-status-label">Ready</span>
+          </span>
+          <span class="b3-vdiv" aria-hidden="true"></span>
+
+          <button type="button" class="b3-btn b3-btn-raised" data-size="sm" id="history-btn" aria-haspopup="dialog">
+            <span>History</span>
+            <span class="b3-count" id="history-count">0</span>
+          </button>
+
+          <details class="b3-menu" id="export-menu">
+            <summary class="b3-btn b3-btn-raised" data-size="sm" id="export-summary" aria-haspopup="menu">
+              <span>Export</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+              </svg>
+            </summary>
+            <div class="b3-menu-panel" role="menu" aria-label="Export diligence memo">
+              <a class="b3-menu-item" role="menuitem" id="export-card-link" href="#" download>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.25" y="3" width="11.5" height="10" rx="1.75" />
+                  <circle cx="6" cy="6.5" r="1" />
+                  <path d="m13.5 10.5-2.75-2.75L5.5 13" />
+                </svg>
+                <span>Download IC Card PNG</span>
+              </a>
+              <a class="b3-menu-item" role="menuitem" id="export-md-link" href="#" download>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2.5v7.25M5.25 7.25 8 10l2.75-2.75M3 12.5h10" />
+                </svg>
+                <span>Export Markdown (.md)</span>
+              </a>
+              <a class="b3-menu-item" role="menuitem" id="export-json-link" href="#" download>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5.5 3.5c-1 0-1.5.5-1.5 1.5v1.5c0 .75-.5 1.5-1.25 1.5.75 0 1.25.75 1.25 1.5V11c0 1 .5 1.5 1.5 1.5M10.5 3.5c1 0 1.5.5 1.5 1.5v1.5c0 .75.5 1.5 1.25 1.5-.75 0-1.25.75-1.25 1.5V11c0 1-.5 1.5-1.5 1.5" />
+                </svg>
+                <span>Export JSON</span>
+              </a>
+              <div class="menu-divider" role="separator"></div>
+              <button type="button" class="b3-menu-item" role="menuitem" id="open-audit-btn">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m3.5 5 3 3-3 3M8 11h4.5" />
+                </svg>
+                <span>Firecracker audit log</span>
+              </button>
+            </div>
+          </details>
+
+          <button type="button" class="b3-btn b3-btn-raised theme-btn" data-size="sm" data-icon id="theme-toggle" aria-label="Toggle light or dark theme" title="Toggle color theme">
+            <span class="theme-icon-stack" aria-hidden="true">
+              <svg class="icon-sun" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="10" cy="10" r="3.5" />
+                <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round" />
+              </svg>
+              <svg class="icon-moon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M16.2 12.6A6.5 6.5 0 0 1 7.4 3.8a6.5 6.5 0 1 0 8.8 8.8Z" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="boardroom-main" id="main-workspace">
+      <!-- Hero Target Bar (36px unified control height) -->
+      <section class="b3-card command-deck" aria-label="Run autonomous VC diligence">
+        <form id="diligence-form" class="diligence-form" autocomplete="off">
+          <div class="target-row">
+            <div class="url-field-wrap">
+              <label for="url-input" class="visually-hidden">Target company URL or domain</label>
+              <input
+                id="url-input"
+                name="url"
+                type="text"
+                class="b3-sunken b3-input"
+                placeholder="Enter any startup URL — linear.app, supabase.com, hono.dev…"
+                required
+              />
+            </div>
+
+            <div class="stage-wrap">
+              <label for="stage-select" class="visually-hidden">Stage calibration</label>
+              <select id="stage-select" name="stage" class="b3-sunken b3-select">
+                <option value="Seed">Seed</option>
+                <option value="Series A" selected>Series A</option>
+                <option value="Growth">Growth</option>
+              </select>
+            </div>
+
+            <details class="b3-menu" id="model-inputs-menu">
+              <summary class="b3-btn b3-btn-raised" aria-haspopup="true" title="Optional ARR & burn assumptions">
+                <span>Model</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+                </svg>
+              </summary>
+              <div class="b3-menu-panel model-panel">
+                <div class="model-panel-head">
+                  <span class="b3-group-label">Monte Carlo overrides</span>
+                  <button type="button" class="reset-link" id="reset-model-btn">Reset</button>
+                </div>
+                <label class="model-field">
+                  <span>Starting ARR ($M)</span>
+                  <input type="number" id="opt-arr" class="b3-sunken b3-input" data-size="sm" step="0.1" min="0.1" max="500" placeholder="Stage default" />
+                </label>
+                <label class="model-field">
+                  <span>Annual growth (%)</span>
+                  <input type="number" id="opt-growth" class="b3-sunken b3-input" data-size="sm" step="5" min="5" max="500" placeholder="Stage default" />
+                </label>
+                <label class="model-field">
+                  <span>Net retention (%)</span>
+                  <input type="number" id="opt-nrr" class="b3-sunken b3-input" data-size="sm" step="1" min="60" max="200" placeholder="Stage default" />
+                </label>
+                <label class="model-field">
+                  <span>Monthly burn ($M)</span>
+                  <input type="number" id="opt-burn" class="b3-sunken b3-input" data-size="sm" step="0.05" min="0.02" max="50" placeholder="Stage default" />
+                </label>
+              </div>
+            </details>
+
+            <button type="submit" class="b3-btn b3-btn-brand" id="run-btn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.2 1.8 3.6 9h4.2L6.8 14.2 12.4 7H8.2l1-5.2Z" />
+              </svg>
+              <span id="run-btn-label">Run Diligence</span>
+            </button>
+          </div>
+
+          <div class="command-meta-row">
+            <div class="quick-chips" role="group" aria-label="Portfolio quick targets">
+              <button type="button" class="chip" data-url="linear.app" data-stage="Growth">linear.app</button>
+              <button type="button" class="chip" data-url="supabase.com" data-stage="Growth">supabase.com</button>
+              <button type="button" class="chip" data-url="hono.dev" data-stage="Seed">hono.dev</button>
+              <button type="button" class="chip" data-url="modal.com" data-stage="Series A">modal.com</button>
+              <button type="button" class="chip" data-url="resend.com" data-stage="Series A">resend.com</button>
+            </div>
+            <span class="command-hint">5 parallel B3IQ primitives · 0 external API keys</span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Error Banner -->
+      <section class="error-banner" id="error-banner" role="alert" hidden>
+        <div class="error-banner-head">
+          <strong id="error-title">Diligence error</strong>
+          <button type="button" class="b3-btn b3-btn-raised" data-size="xs" id="dismiss-error">Dismiss</button>
+        </div>
+        <p id="error-detail" class="mono"></p>
+      </section>
+
+      <!-- Live 5-Agent Parallel Swarm Strip (Compact horizontal mission strip) -->
+      <section class="b3-strip swarm-strip" id="swarm-strip" aria-label="5-agent parallel swarm telemetry">
+        <div class="swarm-node" data-agent="browser_fleet" data-state="idle">
+          <div class="swarm-node-top">
+            <span class="swarm-dot" aria-hidden="true"></span>
+            <span class="swarm-title">1. Browser Fleet</span>
+            <span class="swarm-time tabular-nums">—</span>
+          </div>
+          <div class="swarm-node-sub">
+            <span class="swarm-primitive">Chrome</span>
+            <span class="swarm-detail">Scrape + 2 viewports</span>
+          </div>
+        </div>
+        <div class="swarm-node" data-agent="signal_scout" data-state="idle">
+          <div class="swarm-node-top">
+            <span class="swarm-dot" aria-hidden="true"></span>
+            <span class="swarm-title">2. HN &amp; Market Scout</span>
+            <span class="swarm-time tabular-nums">—</span>
+          </div>
+          <div class="swarm-node-sub">
+            <span class="swarm-primitive">Packs</span>
+            <span class="swarm-detail">HN + Wikipedia</span>
+          </div>
+        </div>
+        <div class="swarm-node" data-agent="quant_sandbox" data-state="idle">
+          <div class="swarm-node-top">
+            <span class="swarm-dot" aria-hidden="true"></span>
+            <span class="swarm-title">3. Quant Sandbox</span>
+            <span class="swarm-time tabular-nums">—</span>
+          </div>
+          <div class="swarm-node-sub">
+            <span class="swarm-primitive">Firecracker</span>
+            <span class="swarm-detail">2,000-path ARR</span>
+          </div>
+        </div>
+        <div class="swarm-node" data-agent="ic_debate" data-state="idle">
+          <div class="swarm-node-top">
+            <span class="swarm-dot" aria-hidden="true"></span>
+            <span class="swarm-title">4. Bull/Bear IC</span>
+            <span class="swarm-time tabular-nums">—</span>
+          </div>
+          <div class="swarm-node-sub">
+            <span class="swarm-primitive">Inference</span>
+            <span class="swarm-detail">Thesis + 5-axis score</span>
+          </div>
+        </div>
+        <div class="swarm-node" data-agent="briefing_card" data-state="idle">
+          <div class="swarm-node-top">
+            <span class="swarm-dot" aria-hidden="true"></span>
+            <span class="swarm-title">5. Briefing Card</span>
+            <span class="swarm-time tabular-nums">—</span>
+          </div>
+          <div class="swarm-node-sub">
+            <span class="swarm-primitive">Render</span>
+            <span class="swarm-detail">IC tear-sheet PNG</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clean Initial Welcome State (shown only when no memo is active) -->
+      <section class="b3-card empty-state" id="empty-state">
+        <div class="empty-inner">
+          <div class="b3-label">Autonomous partner diligence</div>
+          <h1 class="empty-headline">Type any startup URL to launch a 5-agent IC swarm.</h1>
+          <p class="empty-copy">
+            Headless browser captures, live Hacker News momentum, a 2,000-path Firecracker Python ARR fan chart, parallel Bull vs. Bear debate, and a rendered briefing PNG — zero third-party keys, one <code>b3iq.yaml</code>.
+          </p>
+          <div class="empty-pillars">
+            <div class="pillar-item">
+              <div class="pillar-head">Browser Fleet + Render</div>
+              <div class="pillar-desc">Scrapes live positioning &amp; pricing while capturing 1280×800 desktop, 390×844 mobile, and IC card PNGs.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-head">Firecracker Quant Sandbox</div>
+              <div class="pillar-desc">Runs 2,000 correlated ARR, NRR, and burn-multiple paths in an <code>egress: deny</code> Python microVM.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-head">Keyless Packs + Inference</div>
+              <div class="pillar-desc">Pulls Hacker News &amp; Wikipedia traction and debates Bull vs. Bear conviction via <code>b3os/default</code>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Boardroom Deal Memo View -->
+      <article class="memo-canvas" id="memo-canvas" hidden>
+        <!-- 4 Crisp KPI Cards -->
+        <section class="b3-strip kpi-strip" id="kpi-strip" aria-label="Headline diligence metrics">
+          <div class="kpi-cell">
+            <div class="kpi-head">
+              <span class="b3-label">IC Conviction</span>
+              <span class="b3-pill" id="kpi-verdict-pill" data-tone="brand">Pending</span>
+            </div>
+            <div class="b3-kpi tabular-nums" id="kpi-conviction">—</div>
+            <div class="kpi-sub" id="kpi-company-sub">Waiting for IC debate</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-head">
+              <span class="b3-label">3Y P50 ARR</span>
+              <span class="b3-label tabular-nums" id="kpi-stage-tag">Series A</span>
+            </div>
+            <div class="b3-kpi tabular-nums" id="kpi-p50-arr">—</div>
+            <div class="kpi-sub tabular-nums" id="kpi-arr-range">P10 — · P90 —</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-head">
+              <span class="b3-label">Swarm Latency</span>
+            </div>
+            <div class="b3-kpi tabular-nums" id="kpi-latency">—</div>
+            <div class="kpi-sub tabular-nums" id="kpi-latency-sub">5 agents · 0 API keys</div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-head">
+              <span class="b3-label">Stack Replaced</span>
+            </div>
+            <div class="b3-kpi tabular-nums">5 vendors &rarr; 1</div>
+            <div class="kpi-sub tabular-nums">$0.01/memo · $12 vs $197/mo</div>
+          </div>
+        </section>
+
+        <!-- Two-Column Boardroom Canvas -->
+        <div class="boardroom-grid">
+          <!-- Left Column: Live Site/Briefing Viewer + Firecracker Monte Carlo Fan Chart -->
+          <div class="col-stack">
+            <section class="b3-card viewer-card" data-kind="box">
+              <div class="b3-panel-head">
+                <div class="panel-title-group">
+                  <h2 class="b3-heading" id="viewer-title">Live site &amp; briefing card</h2>
+                  <a class="domain-link mono" id="viewer-domain-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+                </div>
+                <div class="panel-actions">
+                  <div class="b3-seg" role="tablist" aria-label="Captured views" id="media-tabs">
+                    <button type="button" role="tab" data-media="desktop" aria-selected="true" class="active">Desktop</button>
+                    <button type="button" role="tab" data-media="mobile" aria-selected="false">Mobile</button>
+                    <button type="button" role="tab" data-media="briefing_card" aria-selected="false">IC Card</button>
+                  </div>
+                  <a class="b3-btn b3-btn-raised" data-size="sm" data-icon id="active-media-dl" href="#" download aria-label="Download active PNG" title="Download PNG">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 2.5v7.25M5.25 7.25 8 10l2.75-2.75M3 12.5h10" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              <div class="b3-card-body viewer-body">
+                <div class="media-stage" id="media-stage" data-mode="desktop">
+                  <div class="b3-media-frame media-frame-wrap" id="media-frame-wrap">
+                    <img id="media-img" alt="Live captured site screenshot" hidden />
+                    <div class="media-placeholder" id="media-placeholder">Capturing live viewport via B3IQ Browsers…</div>
+                  </div>
+                </div>
+                <div class="site-signals-bar" id="site-signals-bar">
+                  <div class="site-headline" id="site-headline">Extracting product positioning…</div>
+                  <div class="signal-tags" id="signal-tags"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="b3-card quant-card" data-kind="box">
+              <div class="b3-panel-head">
+                <div class="panel-title-group">
+                  <h2 class="b3-heading">Monte Carlo ARR model</h2>
+                  <span class="b3-label" id="quant-mode-label">Firecracker · 2,000 paths</span>
+                </div>
+                <button type="button" class="b3-btn b3-btn-raised" data-size="xs" id="inspect-sandbox-btn">
+                  Inspect VM
+                </button>
+              </div>
+              <div class="b3-card-body quant-body">
+                <div class="fan-chart-stage" id="fan-chart-stage">
+                  <div class="chart-skeleton">Running 2,000-path Python simulation in egress:deny microVM…</div>
+                </div>
+                <div class="quant-stats-strip tabular-nums" id="quant-stats-strip">
+                  <div class="q-stat"><span>P10 downside</span><strong id="q-p10">—</strong></div>
+                  <div class="q-stat"><span>P50 median</span><strong id="q-p50">—</strong></div>
+                  <div class="q-stat"><span>P90 upside</span><strong id="q-p90">—</strong></div>
+                  <div class="q-stat"><span>Burn multiple</span><strong id="q-bm">—</strong></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column: Bull vs Bear IC Debate + 5-Axis Scorecard + Community Signals + Stack Comparison -->
+          <div class="col-stack">
+            <section class="b3-card ic-card" data-kind="box">
+              <div class="b3-panel-head">
+                <div class="panel-title-group">
+                  <h2 class="b3-heading">Bull vs. Bear IC debate</h2>
+                </div>
+                <div class="b3-seg" role="tablist" aria-label="Debate view" id="debate-tabs">
+                  <button type="button" role="tab" data-debate="split" aria-selected="true" class="active">Split</button>
+                  <button type="button" role="tab" data-debate="bull" aria-selected="false">Bull</button>
+                  <button type="button" role="tab" data-debate="bear" aria-selected="false">Bear</button>
+                </div>
+              </div>
+
+              <div class="b3-card-body ic-body">
+                <p class="ic-summary" id="ic-summary">Synthesizing live site, HN momentum, and Monte Carlo percentiles…</p>
+
+                <div class="debate-grid" id="debate-grid" data-view="split">
+                  <div class="debate-col debate-bull">
+                    <div class="debate-col-head">
+                      <span class="debate-marker" aria-hidden="true"></span>
+                      <span>Bull thesis</span>
+                    </div>
+                    <ol class="debate-list" id="bull-list"></ol>
+                  </div>
+
+                  <div class="debate-col debate-bear">
+                    <div class="debate-col-head">
+                      <span class="debate-marker" aria-hidden="true"></span>
+                      <span>Bear kill risks</span>
+                    </div>
+                    <ol class="debate-list" id="bear-list"></ol>
+                  </div>
+                </div>
+
+                <div class="scorecard-block">
+                  <div class="scorecard-head">
+                    <span class="b3-group-label">5-axis VC scorecard</span>
+                    <span class="b3-label tabular-nums" id="scorecard-model-tag">b3os/default</span>
+                  </div>
+                  <div class="scorecard-bars" id="scorecard-bars"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="b3-card signals-card" data-kind="box">
+              <div class="b3-panel-head">
+                <h2 class="b3-heading">Community signals</h2>
+                <span class="b3-label tabular-nums" id="hn-summary-stat">Hacker News</span>
+              </div>
+              <div class="b3-card-body signals-body">
+                <ul class="b3-rows hn-list" id="hn-list">
+                  <li class="hn-empty">Querying keyless Hacker News &amp; Wikipedia packs…</li>
+                </ul>
+                <div class="wiki-callout" id="wiki-callout" hidden>
+                  <div class="wiki-head">
+                    <span class="b3-group-label">Wikipedia context</span>
+                    <a id="wiki-link" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+                  </div>
+                  <p id="wiki-extract"></p>
+                </div>
+              </div>
+            </section>
+
+            <details class="b3-card stack-details" id="stack-details">
+              <summary class="stack-summary">
+                <div class="stack-summary-left">
+                  <svg class="chev-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 4 4 4-4 4" />
+                  </svg>
+                  <span class="stack-summary-title">Why B3IQ vs. 5-vendor DIY stack</span>
+                </div>
+                <span class="b3-label tabular-nums">$12/mo vs $197/mo · 0 API keys</span>
+              </summary>
+              <div class="stack-table-wrap">
+                <table class="b3-table stack-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Capability</th>
+                      <th scope="col">B3IQ Unified</th>
+                      <th scope="col">DIY Vendors</th>
+                      <th scope="col" class="num">DIY / mo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Live site scrape</td>
+                      <td>Managed Browsers</td>
+                      <td>Firecrawl / Browserless</td>
+                      <td class="num">$49</td>
+                    </tr>
+                    <tr>
+                      <td>Screenshots &amp; PNG</td>
+                      <td>B3IQ Render</td>
+                      <td>ScreenshotOne</td>
+                      <td class="num">$29</td>
+                    </tr>
+                    <tr>
+                      <td>HN &amp; Wiki data</td>
+                      <td>Keyless Action Packs</td>
+                      <td>Custom scrapers + proxies</td>
+                      <td class="num">$25</td>
+                    </tr>
+                    <tr>
+                      <td>Monte Carlo VM</td>
+                      <td>Firecracker Sandbox</td>
+                      <td>E2B / Modal</td>
+                      <td class="num">$54</td>
+                    </tr>
+                    <tr>
+                      <td>IC Debate LLM</td>
+                      <td>Zero-Key Inference</td>
+                      <td>OpenAI / Anthropic billing</td>
+                      <td class="num">$40</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Slide-over History Drawer Dialog -->
+  <dialog id="history-dialog" class="drawer-dialog" closedby="any" aria-labelledby="history-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="history-dialog-title" class="dialog-title">Saved diligence memos</h2>
+        <div class="b3-label">Persisted on B3IQ SQLite volume (<code>/data</code>)</div>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="b3-btn b3-btn-raised" data-size="sm" autofocus>Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </dialog>
+
+  <!-- Firecracker Sandbox Audit Dialog -->
+  <dialog id="audit-dialog" class="drawer-dialog" closedby="any" aria-labelledby="audit-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="audit-dialog-title" class="dialog-title">Firecracker sandbox audit</h2>
+        <div class="b3-label" id="audit-meta-line">egress: deny · code-interpreter</div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="b3-btn b3-btn-raised" data-size="sm" id="copy-script-btn">Copy script</button>
+        <form method="dialog">
+          <button type="submit" class="b3-btn b3-btn-raised" data-size="sm" autofocus>Close</button>
+        </form>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div class="b3-strip audit-meta-strip" id="audit-meta-strip"></div>
+      <div class="audit-section">
+        <div class="b3-label">Sandbox stdout</div>
+        <pre class="code-box mono" id="audit-stdout"></pre>
+      </div>
+      <details class="script-details">
+        <summary>Inspect Python Monte Carlo script (<code>/workspace/monte_carlo.py</code>)</summary>
+        <pre class="code-box mono" id="audit-script"></pre>
+      </details>
+    </div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
