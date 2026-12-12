@@ -1,46 +1,75 @@
-# Dealroom Swarm
+<p align="center">
+  <img src="./assets/hero-banner.png" alt="Dealroom Swarm on B3IQ" width="880" />
+</p>
 
-Autonomous VC diligence on B3IQ. Enter any startup URL (`linear.app`, `supabase.com`, `hono.dev`, `modal.com`, `resend.com`) and five parallel agents produce live desktop and mobile captures, Hacker News momentum, a 2,000-path Firecracker Python Monte Carlo ARR fan chart, a Bull vs. Bear investment committee debate, and a downloadable IC Briefing Card PNG in ~15 seconds. Zero external API keys. One `b3iq.yaml`.
+<p align="center">
+  <a href="https://b3iq.org/deploy?repo=https://github.com/b3-fun/b3-dealroom-swarm">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/deploy-on-b3iq-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./assets/deploy-on-b3iq-light.svg">
+      <img alt="Deploy on B3IQ" src="./assets/deploy-on-b3iq-dark.svg" height="38">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://dealroom-swarm.b3iq.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/try-live-demo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="./assets/try-live-demo-light.svg">
+      <img alt="Try Live Demo" src="./assets/try-live-demo-dark.svg" height="38">
+    </picture>
+  </a>
+</p>
 
-<a href="https://b3iq.org/deploy?repo=https://github.com/b3-fun/b3-dealroom-swarm">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/deploy-on-b3iq-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/deploy-on-b3iq-light.svg">
-    <img alt="Deploy on B3IQ" src="./assets/deploy-on-b3iq-dark.svg" height="38">
-  </picture>
-</a>
+<p align="center">
+  <a href="https://dealroom-swarm.b3iq.app"><b>Live App</b></a> &middot;
+  <a href="#live-walkthrough">Demo</a> &middot;
+  <a href="#architecture">Architecture</a> &middot;
+  <a href="#b3iq-vs-diy-stack">B3IQ vs. DIY</a> &middot;
+  <a href="#quickstart">Quickstart</a> &middot;
+  <a href="https://b3iq.org/platform/templates">All Templates</a>
+</p>
 
-<br/>
+Enter any startup domain (`linear.app`, `supabase.com`, `hono.dev`, `modal.com`, `resend.com`) and five parallel agents build an investment committee memo in ~15 seconds. Combines live desktop/mobile captures, Hacker News traction, a 2,000-path Firecracker Python Monte Carlo ARR fan chart, Bull vs. Bear debate, and an executive PNG briefing card.
 
-![Dealroom Swarm live on B3IQ](./assets/preview.png)
+<p align="center">
+  <img src="./assets/preview.png" alt="Dealroom Swarm live on B3IQ" width="880" />
+</p>
 
-![Dealroom Swarm live 5-agent walkthrough](./assets/demo.gif)
+## Live Walkthrough
 
----
+<p align="center">
+  <img src="./assets/demo.gif" alt="Dealroom Swarm animated walkthrough on dealroom-swarm.b3iq.app" width="880" />
+</p>
 
-## Five B3IQ Primitives in Parallel
+<p align="center"><em>Running five parallel diligence agents and a 2,000-path Firecracker Monte Carlo model on dealroom-swarm.b3iq.app.</em></p>
 
-| Agent | B3IQ Primitive | Output | External Keys |
-| :--- | :--- | :--- | :--- |
-| **1. Browser Fleet** | Managed Headless Browsers + Render | Scrapes live positioning and pricing while capturing `1280×800` desktop and `390×844` mobile PNGs | None |
-| **2. HN & Market Scout** | `io.b3os/hacker-news` + `io.b3os/wikipedia` | Pulls live Hacker News stories, points, comments, and Wikipedia entity context | None |
-| **3. Quant Sandbox** | `code-interpreter` Firecracker VM (`egress: deny`) | Runs 2,000 correlated ARR, NRR, and burn-multiple paths and emits an inline SVG fan chart | None |
-| **4. Bull/Bear IC** | Zero-Key Inference (`b3os/default`) | Runs parallel Bull and Bear thesis calls grounded in scraped facts, HN threads, and Monte Carlo percentiles | None |
-| **5. Briefing Card** | B3IQ Render + `2 GiB` SQLite Volume | Renders a 2× `1200×675` executive IC tear-sheet PNG and persists memo history to `/data` | None |
+## Architecture
+
+<p align="center">
+  <img src="./assets/architecture.png" alt="Dealroom Swarm B3IQ architecture" width="880" />
+</p>
+
+<p align="center"><em>Five concurrent B3IQ primitives assemble an executive IC memo and 1200×675 PNG tear sheet from one b3iq.yaml.</em></p>
 
 ## B3IQ vs. DIY Stack
 
-![B3IQ vs. DIY Stack — Dealroom Swarm](./assets/stack-comparison.svg)
+<p align="center">
+  <img src="./assets/stack-comparison.png" alt="B3IQ vs. DIY Stack — Dealroom Swarm" width="880" />
+</p>
+
+<p align="center"><em>Right-sized 512 MiB B3IQ service with Qwen 3.5 9B FP8 token parity (Dec 2026 list prices; solo hobby free tiers differ). Methodology and raw JSON in [b3-fun/b3-platform-benchmarks](https://github.com/b3-fun/b3-platform-benchmarks).</em></p>
+
+<details>
+<summary><strong>View full 3-tier cost breakdown (Solo / Team / Scale)</strong></summary>
+
+<br/>
 
 | Stack | Vendors | External Keys | Solo (100/mo) | Team (1,000/mo · 4 devs) | Scale (10,000/mo · 5 devs) |
 | :--- | :---: | :---: | ---: | ---: | ---: |
-| **B3IQ Platform** (`512 MiB` service · `b3iq.yaml`) | **1** | **0** | `$6.39` | **`$13.05`** | **`$79.66`** |
-| **Vercel** + Turso + Browserless + OpenRouter | 4 | 3 | `$0.21` | `$136.10` | `$290.00` |
-| **Railway** + E2B + Browserless + OpenRouter | 4 | 3 | `$5.21` | `$197.29` | `$332.95` |
+| **B3IQ Platform** (`512 MiB` · `b3iq.yaml`) | **1** | **0** | `$6.39` | **`$13.05`** | `$79.66` |
+| **Vercel + Turso + Browserless + OpenRouter** | 4 | 3 | `$0.21` | `$136.10` | `$290.00` |
+| **Railway + E2B + Browserless + OpenRouter** | 4 | 3 | `$5.21` | `$197.29` | `$332.95` |
 
-<sub>Token pricing held equal across all stacks (Qwen 3.5 9B FP8 parity, Dec 2026 list prices). Solo tier reflects Vercel/E2B/Browserless hobby free credits. Full methodology, raw telemetry, and reproducible scripts in [b3-fun/b3-platform-benchmarks](https://github.com/b3-fun/b3-platform-benchmarks).</sub>
-
----
+</details>
 
 ## Quickstart
 
@@ -48,20 +77,24 @@ Autonomous VC diligence on B3IQ. Enter any startup URL (`linear.app`, `supabase.
 # Deploy directly from GitHub on B3IQ (zero secrets required)
 npx b3iq deploy https://github.com/b3-fun/b3-dealroom-swarm
 
-# Or run locally with tests
+# Local tests & offline demo
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/pytest -q
 DEMO_MODE=1 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-## API & CI Evals
+<details>
+<summary><strong>Five agents, API & CI evals</strong></summary>
 
-- `GET /healthz`: SQLite volume and runtime health check.
-- `GET /api/presets`: Portfolio quick chips and stage calibration baselines (`Seed`, `Series A`, `Growth`).
-- `POST /api/memos`: Launch a 5-agent diligence swarm (`202 Accepted`).
-- `GET /api/memos/{id}/stream`: Live Server-Sent Events stream for agent timings, media, quant SVG, and completion.
-- `GET /api/memos/{id}/media/{desktop|mobile|briefing_card}`: Cached PNG artifacts (`?download=1` for attachment).
-- `GET /api/memos/{id}/export.md` & `export.json`: Downloadable IC memo exports.
-- `POST /api/eval`: Deterministic evaluator backing `b3iq.yaml`'s `diligence-quality` suite (`evals/cases.jsonl`).
+<br/>
 
-Apache-2.0 · Built with [B3IQ](https://b3iq.org)
+- **5 parallel agents:** Browser Fleet (scrape + `1280×800` / `390×844` PNGs), HN & Wikipedia Scout, Firecracker Quant Sandbox (2,000 ARR/NRR paths + SVG chart), Bull/Bear IC Debate, and `1200×675` Briefing Card Render.
+- **Endpoints:** `GET /healthz`, `GET /api/presets`, `POST /api/memos`, `GET /api/memos/{id}/stream` (SSE), `GET /api/memos/{id}/media/{desktop|mobile|briefing_card}`, `GET /api/memos/{id}/export.{md,json}`, `POST /api/eval`.
+- **Storage:** `2 GiB` `/data` SQLite volume stores memo history and cached PNG artifacts.
+- **CI evals:** `b3iq.yaml` runs `diligence-quality` (`evals/cases.jsonl`) against `POST /api/eval`.
+
+</details>
+
+---
+
+Apache-2.0 · Built on [B3IQ](https://b3iq.org) · [Browse all templates](https://b3iq.org/platform/templates)
