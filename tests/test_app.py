@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -10,9 +12,10 @@ from typing import Any
 
 import httpx
 import pytest
+from b3iq import ERROR_CATALOG, AsyncB3IQ
 from fastapi.testclient import TestClient
 
-from app.b3iq_client import B3IQClient
+from app.b3iq_client import B3IQClient, B3IQError
 from app.briefing_card import build_ic_briefing_card_html, render_memo_markdown
 from app.config import Settings
 from app.db import DealroomStore
@@ -209,9 +212,23 @@ def test_sqlite_store_crud_and_artifact_cleanup(tmp_path: Path) -> None:
 
 # ── 5. Full 5-Primitive Mock B3IQ Gateway Integration Tests ──────────────────
 
+ARTIFACT_SIG = "mock-signature"
+
+
+def _problem(code: str, detail: str, *, headers: dict[str, str] | None = None) -> httpx.Response:
+    """An error as the API sends it: an RFC 9457 problem, with the status and title its catalog gives the code."""
+    status, _, title = ERROR_CATALOG[code]
+    return httpx.Response(
+        status,
+        headers={"content-type": "application/problem+json", **(headers or {})},
+        json={"type": f"https://docs.b3iq.org/errors#{code}", "title": title, "status": status, "code": code, "detail": detail},
+    )
+
+
 class MockB3IQGateway:
-    def __init__(self, *, fail_sandbox_exec: bool = False) -> None:
+    def __init__(self, *, fail_sandbox_exec: bool = False, fail_artifact_content: bool = False) -> None:
         self.fail_sandbox_exec = fail_sandbox_exec
+        self.fail_artifact_content = fail_artifact_content
         self.calls: list[dict[str, Any]] = []
         self.sandbox_files: dict[str, dict[str, bytes]] = {}
         self.created_sandboxes: list[dict[str, Any]] = []
@@ -277,7 +294,7 @@ class MockB3IQGateway:
         if method == "POST" and path.startswith("/v1/sandboxes/") and path.endswith("/exec"):
             sid = path.split("/")[3]
             if self.fail_sandbox_exec:
-                return httpx.Response(500, json={"code": "sandbox_quota_busy", "detail": "Simulated busy pool"})
+                return _problem("internal", "Simulated busy pool")
             files = self.sandbox_files.get(sid, {})
             with tempfile.TemporaryDirectory() as tmp:
                 tp = Path(tmp)
@@ -332,7 +349,7 @@ class MockB3IQGateway:
 
         if method == "POST" and path == "/v1/render/screenshots":
             self._art_seq += 1
-            art_id = f"art_shot_{self._art_seq}"
+            art_id = f"art_{self._art_seq:026d}"
             kind = str(((body or {}).get("metadata") or {}).get("kind") or "desktop")
             vp = (body or {}).get("viewport") or {"width": 1280, "height": 800}
             self.artifacts[art_id] = generate_demo_png(width=int(vp["width"]), height=int(vp["height"]), kind=kind, domain="linear.app")
@@ -340,35 +357,41 @@ class MockB3IQGateway:
                 200,
                 json={
                     "id": f"shot_{self._art_seq}",
-                    "artifacts": [
-                        {
-                            "id": art_id,
-                            "kind": "image",
-                            "content_type": "image/png",
-                            "width": vp["width"],
-                            "height": vp["height"],
-                            "url": f"https://usercontent.b3os.org/mock/{art_id}.png",
-                        }
-                    ],
+                    "artifacts": [{**self._artifact(art_id), "width": vp["width"], "height": vp["height"]}],
                 },
             )
 
-        if method == "GET" and path.startswith("/v1/render/artifacts/") and "/content/" in path:
-            art_id = path.split("/")[4]
+        if method == "GET" and path.startswith("/v1/render/artifacts/"):
+            art_id, _, name = path.removeprefix("/v1/render/artifacts/").partition("/content/")
             raw = self.artifacts.get(art_id)
-            if raw:
-                return httpx.Response(200, content=raw, headers={"Content-Type": "image/png"})
-            return httpx.Response(404, json={"detail": "Artifact missing"})
+            if not raw:
+                return _problem("artifact_not_found", "Artifact missing")
+            if not name:
+                return httpx.Response(200, json=self._artifact(art_id))
+            if self.fail_artifact_content or request.url.params.get("sig") != ARTIFACT_SIG:
+                return _problem("signed_url_invalid", "Signature refused")
+            if name != "screenshot.png":
+                return _problem("artifact_not_found", "Artifact missing")
+            return httpx.Response(200, content=raw, headers={"Content-Type": "image/png"})
 
-        return httpx.Response(404, json={"detail": f"Unhandled mock route: {method} {path}"})
+        return _problem("route_not_found", f"Unhandled mock route: {method} {path}")
+
+    @staticmethod
+    def _artifact(art_id: str) -> dict[str, Any]:
+        """An artifact with its signed URL, in the shape whose bytes the SDK reads from the node."""
+        return {
+            "id": art_id,
+            "object": "artifact",
+            "kind": "image",
+            "content_type": "image/png",
+            "url": f"https://usercontent.b3os.org/a/{art_id.replace('_', '-')}/screenshot.png?node=n1&exp=1793040000&sig={ARTIFACT_SIG}",
+        }
 
 
 def _make_settings(tmp_path: Path, *, demo_mode: bool = False) -> Settings:
     return Settings(
         app_name="b3-dealroom-swarm",
         app_version="1.0.0",
-        b3iq_api_url="http://127.0.0.1:7700",
-        b3iq_api_key="",
         b3iq_model="b3os/default",
         data_dir=tmp_path / "data",
         demo_mode=demo_mode,
@@ -378,10 +401,17 @@ def _make_settings(tmp_path: Path, *, demo_mode: bool = False) -> Settings:
     )
 
 
+def _client(cfg: Settings, transport: httpx.MockTransport) -> B3IQClient:
+    """The app's client on a mock API: the SDK sends every call to `transport`, as it would from inside the service."""
+    http = httpx.AsyncClient(transport=transport)
+    sdk = AsyncB3IQ(node_url="http://b3iq.test", api_key=None, http_client=http)
+    return B3IQClient(cfg, sdk=sdk)
+
+
 def test_full_five_primitive_swarm_lifecycle(tmp_path: Path) -> None:
     gw = MockB3IQGateway()
     cfg = _make_settings(tmp_path)
-    client = B3IQClient(cfg, transport=gw.transport())
+    client = _client(cfg, gw.transport())
     app = create_app(cfg, b3iq_client=client)
 
     with TestClient(app) as tc:
@@ -442,7 +472,7 @@ def test_full_five_primitive_swarm_lifecycle(tmp_path: Path) -> None:
 def test_sandbox_cleanup_and_fallback_on_exec_error(tmp_path: Path) -> None:
     gw = MockB3IQGateway(fail_sandbox_exec=True)
     cfg = _make_settings(tmp_path)
-    client = B3IQClient(cfg, transport=gw.transport())
+    client = _client(cfg, gw.transport())
     app = create_app(cfg, b3iq_client=client)
 
     with TestClient(app) as tc:
@@ -460,6 +490,130 @@ def test_sandbox_cleanup_and_fallback_on_exec_error(tmp_path: Path) -> None:
         assert gw.deleted_sandboxes == [gw.created_sandboxes[0]["id"]]
         assert memo["payload"]["quant"]["audit"]["execution_mode"] == "deterministic_fallback"
         assert memo["payload"]["quant"]["year3_p50_m"] > 0
+
+
+def test_media_redirects_to_the_artifact_url_when_its_bytes_cannot_be_read(tmp_path: Path) -> None:
+    gw = MockB3IQGateway(fail_artifact_content=True)
+    cfg = _make_settings(tmp_path)
+    client = _client(cfg, gw.transport())
+    app = create_app(cfg, b3iq_client=client)
+
+    with TestClient(app) as tc:
+        memo_id = tc.post("/api/memos", json={"url": "linear.app", "stage": "Series A"}).json()["id"]
+        memo = {}
+        for _ in range(80):
+            memo = tc.get(f"/api/memos/{memo_id}").json()
+            if memo["status"] in {"completed", "failed"}:
+                break
+            time.sleep(0.05)
+
+        assert memo["status"] == "completed", memo.get("error")
+        desktop = memo["payload"]["media"]["desktop"]
+        assert desktop["cached"] is False
+
+        resp = tc.get(f"/api/memos/{memo_id}/media/desktop", follow_redirects=False)
+        assert resp.status_code == 307
+        assert resp.headers["location"] == gw._artifact(desktop["artifact_id"])["url"]
+
+
+def test_b3iq_client_retries_a_busy_api_and_reports_the_api_error(tmp_path: Path) -> None:
+    async def _run() -> None:
+        cfg = _make_settings(tmp_path)
+        ref = "io.b3os/hacker-news/search"
+
+        # A 429 with Retry-After is retried by the SDK until the call succeeds.
+        attempts = 0
+
+        def busy_then_ok(request: httpx.Request) -> httpx.Response:
+            nonlocal attempts
+            attempts += 1
+            if attempts < 3:
+                return _problem("concurrency_limited", "Busy", headers={"Retry-After": "0"})
+            return httpx.Response(200, json={"ref": f"{ref}@1", "output": {"stories": []}})
+
+        client = _client(cfg, httpx.MockTransport(busy_then_ok))
+        try:
+            res = await client.call_action(ref, {"query": "linear"})
+            assert attempts == 3
+            assert res.output == {"stories": []}
+            assert res.resolved_ref == f"{ref}@1"
+        finally:
+            await client.close()
+
+        # An error the API returns reaches the app with its status, code and detail, without a retry on 4xx.
+        for code in ("invalid_request", "unauthorized", "forbidden", "action_not_found"):
+            attempts = 0
+
+            def refuse(request: httpx.Request, code: str = code) -> httpx.Response:
+                nonlocal attempts
+                attempts += 1
+                return _problem(code, "No retry")
+
+            client = _client(cfg, httpx.MockTransport(refuse))
+            try:
+                with pytest.raises(B3IQError) as exc_info:
+                    await client.call_action(ref, {"query": "linear"})
+                err = exc_info.value
+                assert (err.status, err.code, err.detail) == (ERROR_CATALOG[code][0], code, "No retry")
+                assert err.endpoint == "/v1/actions/call"
+                assert attempts == 1
+            finally:
+                await client.close()
+
+        # The OpenAI-compatible routes report an error as OpenAI does.
+        def unknown_model(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(404, json={"error": {"code": "model_not_available", "message": "Unknown model"}})
+
+        client = _client(cfg, httpx.MockTransport(unknown_model))
+        try:
+            with pytest.raises(B3IQError) as exc_info:
+                await client.chat_completion([{"role": "user", "content": "hi"}])
+            err = exc_info.value
+            assert (err.status, err.code, err.detail) == (404, "model_not_available", "Unknown model")
+            assert err.endpoint == "/v1/infer/chat/completions"
+        finally:
+            await client.close()
+
+    asyncio.run(_run())
+
+
+def test_exec_keeps_the_exit_code_the_api_returns(tmp_path: Path) -> None:
+    def killed(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "object": "exec_result",
+                "exit_code": None,
+                "signal": "KILL",
+                "timed_out": True,
+                "stdout": "partial",
+                "stderr": "",
+                "stdout_truncated": False,
+                "stderr_truncated": False,
+                "duration_ms": 25000.0,
+            },
+        )
+
+    async def _run() -> None:
+        client = _client(_make_settings(tmp_path), httpx.MockTransport(killed))
+        try:
+            res = await client.exec_sandbox("sbx_fc_1", ["python3", "/workspace/monte_carlo.py"])
+            # A command killed by a signal has no exit code: it did not exit 0.
+            assert res.exit_code is None
+            assert (res.timed_out, res.stdout, res.duration_ms) == (True, "partial", 25000.0)
+        finally:
+            await client.close()
+
+    asyncio.run(_run())
+
+
+def test_the_app_reaches_b3iq_only_through_the_sdk() -> None:
+    for module in sorted((REPO_ROOT / "app").glob("*.py")):
+        code = module.read_text(encoding="utf-8")
+        for library in ("httpx", "requests", "aiohttp", "urllib.request"):
+            assert not re.search(rf"^\s*(import|from) {re.escape(library)}\b", code, re.M), (
+                f"app/{module.name} imports {library}: call B3IQ through the b3iq SDK"
+            )
 
 
 def test_all_eval_cases_pass(tmp_path: Path) -> None:
